@@ -122,7 +122,7 @@ const StatCard: React.FC<{ icon: any; label: string; value: string | number; col
     </div>
     <div>
       <p className="text-slate-400 text-xs font-black uppercase tracking-widest mb-0.5">{label}</p>
-      <h3 className="text-xl font-black text-slate-800 tracking-tight">{value}</h3>
+      <h3 className="text-xl font-black text-slate-800 tracking-tight leading-tight">{value}</h3>
     </div>
   </div>
 );
@@ -198,7 +198,6 @@ const MPCard: React.FC<{ mp: MP; maxDays: number }> = ({ mp, maxDays }) => {
   );
 };
 
-// --- Horizontal Bar Chart Component ---
 const BarChartView: React.FC<{ mps: MP[]; maxDays: number }> = ({ mps, maxDays }) => {
   return (
     <div className="bg-white rounded-[3rem] p-8 shadow-sm border border-slate-100">
@@ -255,13 +254,6 @@ const Dashboard: React.FC = () => {
     }));
   }, []);
 
-  const stats = useMemo(() => {
-    const total = liveMPData.length;
-    const avg = total === 0 ? 0 : Math.round(liveMPData.reduce((acc, curr) => acc + curr.totalDays, 0) / total);
-    const max = liveMPData.length === 0 ? 0 : Math.max(...liveMPData.map(m => m.totalDays));
-    return { total, avg, max };
-  }, [liveMPData]);
-
   const filteredAndSortedMPs = useMemo(() => {
     return liveMPData
       .filter(mp => {
@@ -278,6 +270,31 @@ const Dashboard: React.FC = () => {
         }
       });
   }, [searchTerm, partyFilter, sortBy, sortOrder, liveMPData]);
+
+  // İstatistikleri seçilen filtrelere göre (filteredAndSortedMPs üzerinden) hesaplıyoruz
+  const stats = useMemo(() => {
+    const list = filteredAndSortedMPs;
+    const total = list.length;
+    
+    if (total === 0) return { total: 0, avg: 0, max: 0, topName: '—' };
+
+    const sum = list.reduce((acc, curr) => acc + curr.totalDays, 0);
+    const avg = Math.round(sum / total);
+
+    // En kıdemli vekili buluyoruz (sıralamadan bağımsız olarak kıdeme göre en büyüğü)
+    const topMP = [...list].sort((a, b) => b.totalDays - a.totalDays)[0];
+
+    return { 
+      total, 
+      avg, 
+      max: topMP.totalDays, 
+      topName: topMP.name 
+    };
+  }, [filteredAndSortedMPs]);
+
+  const globalMaxDays = useMemo(() => {
+    return liveMPData.length === 0 ? 0 : Math.max(...liveMPData.map(m => m.totalDays));
+  }, [liveMPData]);
 
   const toggleSort = (type: 'days' | 'name') => {
     if (sortBy === type) {
@@ -335,10 +352,11 @@ const Dashboard: React.FC = () => {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+        {/* İstatistikler artık 'stats' state'ini kullanıyor ve her filtrede güncelleniyor */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
           <StatCard icon={Users} label="Meclis Üyesi" value={stats.total} colorClass="bg-slate-900" />
           <StatCard icon={TrendingUp} label="Ortalama Kıdem" value={`${stats.avg} GÜN`} colorClass="bg-emerald-500" />
-          <StatCard icon={Award} label="En Kıdemli Vekil" value="ÜNAL ÜSTEL" colorClass="bg-orange-500" />
+          <StatCard icon={Award} label="En Kıdemli Vekil" value={stats.topName} colorClass="bg-orange-500" />
         </div>
 
         <div className="bg-white p-7 rounded-[3rem] shadow-sm border border-slate-100 mb-12 flex flex-col xl:flex-row xl:items-center justify-between gap-8">
@@ -404,11 +422,11 @@ const Dashboard: React.FC = () => {
           viewMode === 'grid' ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
               {filteredAndSortedMPs.map((mp) => (
-                <MPCard key={mp.name} mp={mp} maxDays={stats.max} />
+                <MPCard key={mp.name} mp={mp} maxDays={globalMaxDays} />
               ))}
             </div>
           ) : (
-            <BarChartView mps={filteredAndSortedMPs} maxDays={stats.max} />
+            <BarChartView mps={filteredAndSortedMPs} maxDays={globalMaxDays} />
           )
         ) : (
           <div className="flex flex-col items-center justify-center py-56 text-center">
