@@ -8,14 +8,15 @@ import {
   Filter, 
   ArrowUpDown, 
   TrendingUp,
-  Award,
+  Award, 
   Clock,
   Info,
-  Activity
+  Activity,
+  LayoutGrid,
+  BarChart3
 } from 'lucide-react';
 
 // --- Configuration & Constants ---
-// Verilerin tam olarak 11.02.2026 olduğu tarih baz alınarak ayarlandı.
 const BASE_DATE_STR = '2026-02-11'; 
 const GITHUB_REPO_URL = 'https://raw.githubusercontent.com/RYucel/kktc_vekiller/main/';
 
@@ -24,7 +25,6 @@ const calculateLiveDays = (baseDays: number): number => {
   const baseDate = new Date(BASE_DATE_STR);
   const today = new Date();
   const diffTime = today.getTime() - baseDate.getTime();
-  // Eğer tarih bugünden sonraysa (gelecek), fark 0 veya negatif olabilir.
   const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
   return baseDays + (diffDays > 0 ? diffDays : 0);
 };
@@ -38,7 +38,6 @@ interface MP {
   imageSrc: string;
 }
 
-// --- Data Population (Tamamen 11.02.2026 Tablosuna ve Sağlanan Resim Yollarına Göre) ---
 const MP_DATA: MP[] = [
   { name: "Sami Özuslu", district: "Lefkoşa", party: "CTP", totalDays: 982, imageSrc: "images/Sami-Ozuslu.jpg" },
   { name: "Ahmet Savaşan", district: "Lefkoşa", party: "UBP", totalDays: 1479, imageSrc: "images/Ahmet-savasan.png" },
@@ -82,14 +81,13 @@ const MP_DATA: MP[] = [
   { name: "Fikri Ataoğlu", district: "Mağusa", party: "DP", totalDays: 4580, imageSrc: "images/Fikri-Ataoglu.jpg" },
   { name: "İzlem Gürçağ", district: "Girne", party: "UBP", totalDays: 4580, imageSrc: "images/izlem-Gurcag.jpg" },
   { name: "Özdemir Berova", district: "Girne", party: "UBP", totalDays: 4580, imageSrc: "images/Ozdemir-Berova.jpg" },
-  { name: "Tufan Erhürman", district: "Lefkoşa", party: "CTP", totalDays: 4580, imageSrc: "images/Tufan-Erhurman.png" },
   { name: "Kutlu Evren", district: "Girne", party: "UBP", totalDays: 5371, imageSrc: "images/Kutlu-Evren.jpg" },
   { name: "Sunat Atun", district: "Mağusa", party: "UBP", totalDays: 6141, imageSrc: "images/Sunat-Atun.jpg" },
   { name: "Zorlu Töre", district: "Lefkoşa", party: "UBP", totalDays: 6141, imageSrc: "images/Zorlu-Tore.jpg" },
   { name: "Teberrüken Uluçay", district: "Mağusa", party: "CTP", totalDays: 7660, imageSrc: "images/Teberruken-Ulucay.png" },
   { name: "Nazım Çavuşoğlu", district: "İskele", party: "UBP", totalDays: 8094, imageSrc: "images/Nazim-Cavusoglu.jpg" },
   { name: "Hasan Taçoy", district: "Lefkoşa", party: "UBP", totalDays: 9928, imageSrc: "images/Hasan-Tacoy.jpg" },
-  { name: "Ünal Üstel", district: "Girne", party: "UBP", totalDays: 11020, imageSrc: "images/Unal-Ustel.jpg" },
+  { name: "ÜNAL ÜSTEL", district: "Girne", party: "UBP", totalDays: 11020, imageSrc: "images/Unal-Ustel.jpg" },
 ];
 
 const PARTY_COLORS = {
@@ -133,8 +131,6 @@ const MPCard: React.FC<{ mp: MP; maxDays: number }> = ({ mp, maxDays }) => {
   const colors = PARTY_COLORS[mp.party];
   const liveDays = useMemo(() => calculateLiveDays(mp.totalDays), [mp.totalDays]);
   const tenurePercentage = (liveDays / maxDays) * 100;
-  
-  // Resim URL'sini belirleme: Base + imageSrc (images/...)
   const imageUrl = `${GITHUB_REPO_URL}${mp.imageSrc}`;
 
   return (
@@ -144,9 +140,7 @@ const MPCard: React.FC<{ mp: MP; maxDays: number }> = ({ mp, maxDays }) => {
       <div className="p-8">
         <div className="flex flex-col sm:flex-row items-center sm:items-start space-y-6 sm:space-y-0 sm:space-x-8">
           <div className="relative flex-shrink-0">
-            {/* Glow effect based on party */}
             <div className={`absolute -inset-3 rounded-full bg-gradient-to-br ${colors.gradient} opacity-20 blur-lg group-hover:opacity-100 transition-opacity duration-700`} />
-            
             <div className="relative w-32 h-32 rounded-full overflow-hidden border-4 border-white shadow-2xl bg-slate-50 flex items-center justify-center">
               <img 
                 src={imageUrl} 
@@ -156,7 +150,6 @@ const MPCard: React.FC<{ mp: MP; maxDays: number }> = ({ mp, maxDays }) => {
                 onError={(e) => {
                   const target = e.target as HTMLImageElement;
                   if (!target.src.includes('ui-avatars')) {
-                    // Fallback to initial avatar if GitHub image fails
                     target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(mp.name)}&background=${colors.primary.replace('#', '')}&color=fff&size=256&bold=true&font-size=0.35`;
                   }
                 }}
@@ -168,7 +161,6 @@ const MPCard: React.FC<{ mp: MP; maxDays: number }> = ({ mp, maxDays }) => {
             <h3 className="text-2xl font-black text-slate-900 truncate leading-none mb-2 tracking-tight">
               {mp.name}
             </h3>
-            
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 mb-6">
               <span className={`px-3 py-1 rounded-xl text-[11px] font-black uppercase tracking-widest text-white shadow-sm transition-transform group-hover:scale-105 ${colors.bg}`}>
                 {mp.party}
@@ -178,7 +170,6 @@ const MPCard: React.FC<{ mp: MP; maxDays: number }> = ({ mp, maxDays }) => {
                 {mp.district}
               </span>
             </div>
-
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-black text-slate-400 tracking-widest uppercase flex items-center">
@@ -203,14 +194,46 @@ const MPCard: React.FC<{ mp: MP; maxDays: number }> = ({ mp, maxDays }) => {
           </div>
         </div>
       </div>
-      
-      <div className="px-8 py-4 bg-slate-50/50 border-t border-slate-100 flex justify-between items-center">
-        <span className="text-[10px] text-slate-400 font-black uppercase tracking-widest">
-           Resim Kaynağı: <span className="text-slate-500">github/RYucel</span>
-        </span>
-        <button className="p-1.5 rounded-full hover:bg-white hover:shadow-sm transition-all text-slate-300 hover:text-slate-500">
-           <Info className="w-4 h-4" />
-        </button>
+    </div>
+  );
+};
+
+// --- Horizontal Bar Chart Component ---
+const BarChartView: React.FC<{ mps: MP[]; maxDays: number }> = ({ mps, maxDays }) => {
+  return (
+    <div className="bg-white rounded-[3rem] p-8 shadow-sm border border-slate-100">
+      <div className="space-y-6">
+        {mps.map((mp, index) => {
+          const colors = PARTY_COLORS[mp.party];
+          const tenureWidth = (mp.totalDays / maxDays) * 100;
+          return (
+            <div key={mp.name} className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 group">
+              <div className="w-full sm:w-48 flex-shrink-0">
+                <div className="flex items-center space-x-3">
+                  <span className="text-[10px] font-black text-slate-300 w-4">{index + 1}.</span>
+                  <p className="text-sm font-black text-slate-800 truncate group-hover:text-slate-900 transition-colors">
+                    {mp.name}
+                  </p>
+                </div>
+                <div className="flex items-center mt-0.5 ml-7">
+                  <span className={`text-[9px] font-black uppercase tracking-tighter ${colors.text}`}>{mp.party}</span>
+                  <span className="text-[9px] text-slate-400 ml-2 font-bold opacity-60">{mp.district}</span>
+                </div>
+              </div>
+              <div className="flex-1 h-8 bg-slate-50 rounded-xl overflow-hidden border border-slate-100 relative group-hover:border-slate-200 transition-all">
+                <div 
+                  className={`h-full bg-gradient-to-r ${colors.gradient} transition-all duration-1000 ease-out relative z-10`}
+                  style={{ width: `${tenureWidth}%` }}
+                />
+                <div className="absolute inset-0 flex items-center justify-end px-4 z-20">
+                  <span className="text-xs font-black text-slate-900 tabular-nums bg-white/60 backdrop-blur-sm px-2 py-0.5 rounded-lg shadow-sm">
+                    {mp.totalDays.toLocaleString()} GÜN
+                  </span>
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -223,6 +246,7 @@ const Dashboard: React.FC = () => {
   const [partyFilter, setPartyFilter] = useState('All');
   const [sortBy, setSortBy] = useState<'days' | 'name'>('days');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+  const [viewMode, setViewMode] = useState<'grid' | 'chart'>('grid');
 
   const liveMPData = useMemo(() => {
     return MP_DATA.map(mp => ({
@@ -233,8 +257,8 @@ const Dashboard: React.FC = () => {
 
   const stats = useMemo(() => {
     const total = liveMPData.length;
-    const avg = Math.round(liveMPData.reduce((acc, curr) => acc + curr.totalDays, 0) / total);
-    const max = Math.max(...liveMPData.map(m => m.totalDays));
+    const avg = total === 0 ? 0 : Math.round(liveMPData.reduce((acc, curr) => acc + curr.totalDays, 0) / total);
+    const max = liveMPData.length === 0 ? 0 : Math.max(...liveMPData.map(m => m.totalDays));
     return { total, avg, max };
   }, [liveMPData]);
 
@@ -311,14 +335,12 @@ const Dashboard: React.FC = () => {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
-        {/* Top Statistics Section */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
           <StatCard icon={Users} label="Meclis Üyesi" value={stats.total} colorClass="bg-slate-900" />
           <StatCard icon={TrendingUp} label="Ortalama Kıdem" value={`${stats.avg} GÜN`} colorClass="bg-emerald-500" />
           <StatCard icon={Award} label="En Kıdemli Vekil" value="ÜNAL ÜSTEL" colorClass="bg-orange-500" />
         </div>
 
-        {/* Filters & Sorting */}
         <div className="bg-white p-7 rounded-[3rem] shadow-sm border border-slate-100 mb-12 flex flex-col xl:flex-row xl:items-center justify-between gap-8">
           <div className="flex flex-wrap items-center gap-5">
             <div className="flex items-center space-x-4 bg-slate-50 px-6 py-3 rounded-2xl border border-slate-200">
@@ -354,18 +376,40 @@ const Dashboard: React.FC = () => {
               </button>
             </div>
           </div>
-          <div className="text-[11px] font-black text-slate-400 tracking-[0.3em] bg-slate-900 text-white px-6 py-2.5 rounded-full shadow-lg flex items-center">
-            MEVCUT: <span className="text-emerald-400 ml-2">{filteredAndSortedMPs.length}</span> / {MP_DATA.length}
+
+          <div className="flex items-center gap-4">
+            <div className="flex p-1 bg-slate-900/5 rounded-2xl border border-slate-100">
+              <button 
+                onClick={() => setViewMode('grid')}
+                className={`p-2.5 rounded-xl transition-all ${viewMode === 'grid' ? 'bg-white shadow-md text-slate-900' : 'text-slate-400 hover:text-slate-600'}`}
+                title="Izgara Görünümü"
+              >
+                <LayoutGrid className="w-5 h-5" />
+              </button>
+              <button 
+                onClick={() => setViewMode('chart')}
+                className={`p-2.5 rounded-xl transition-all ${viewMode === 'chart' ? 'bg-white shadow-md text-slate-900' : 'text-slate-400 hover:text-slate-600'}`}
+                title="Sıralı Grafik Görünümü"
+              >
+                <BarChart3 className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="text-[11px] font-black text-slate-400 tracking-[0.3em] bg-slate-900 text-white px-6 py-2.5 rounded-full shadow-lg flex items-center">
+              MEVCUT: <span className="text-emerald-400 ml-2">{filteredAndSortedMPs.length}</span> / {MP_DATA.length}
+            </div>
           </div>
         </div>
 
-        {/* MP Grid */}
         {filteredAndSortedMPs.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-            {filteredAndSortedMPs.map((mp) => (
-              <MPCard key={mp.name} mp={mp} maxDays={stats.max} />
-            ))}
-          </div>
+          viewMode === 'grid' ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+              {filteredAndSortedMPs.map((mp) => (
+                <MPCard key={mp.name} mp={mp} maxDays={stats.max} />
+              ))}
+            </div>
+          ) : (
+            <BarChartView mps={filteredAndSortedMPs} maxDays={stats.max} />
+          )
         ) : (
           <div className="flex flex-col items-center justify-center py-56 text-center">
             <div className="bg-slate-50 p-12 rounded-full mb-10 border border-slate-100">
@@ -395,7 +439,6 @@ const Dashboard: React.FC = () => {
   );
 };
 
-// Robust root initialization
 const container = document.getElementById('root');
 if (container) {
   const globalRootKey = '__VEKIL_TRACK_ROOT__';
