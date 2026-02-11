@@ -1,0 +1,408 @@
+
+import React, { useState, useMemo, useEffect } from 'react';
+import { createRoot } from 'react-dom/client';
+import { 
+  Search, 
+  Users, 
+  MapPin, 
+  Filter, 
+  ArrowUpDown, 
+  TrendingUp,
+  Award,
+  Clock,
+  Info,
+  Activity
+} from 'lucide-react';
+
+// --- Configuration & Constants ---
+// Verilerin tam olarak 11.02.2026 olduğu tarih baz alınarak ayarlandı.
+const BASE_DATE_STR = '2026-02-11'; 
+const GITHUB_REPO_URL = 'https://raw.githubusercontent.com/RYucel/kktc_vekiller/main/';
+
+// --- Utils ---
+const calculateLiveDays = (baseDays: number): number => {
+  const baseDate = new Date(BASE_DATE_STR);
+  const today = new Date();
+  const diffTime = today.getTime() - baseDate.getTime();
+  // Eğer tarih bugünden sonraysa (gelecek), fark 0 veya negatif olabilir.
+  const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+  return baseDays + (diffDays > 0 ? diffDays : 0);
+};
+
+// --- Data Types ---
+interface MP {
+  name: string;
+  totalDays: number;
+  party: 'UBP' | 'CTP' | 'YDP' | 'DP' | 'Bağımsız';
+  district: string;
+  imageSrc: string;
+}
+
+// --- Data Population (Tamamen 11.02.2026 Tablosuna ve Sağlanan Resim Yollarına Göre) ---
+const MP_DATA: MP[] = [
+  { name: "Sami Özuslu", district: "Lefkoşa", party: "CTP", totalDays: 982, imageSrc: "images/Sami-Ozuslu.jpg" },
+  { name: "Ahmet Savaşan", district: "Lefkoşa", party: "UBP", totalDays: 1479, imageSrc: "images/Ahmet-savasan.png" },
+  { name: "Alişan Şan", district: "Lefkoşa", party: "UBP", totalDays: 1479, imageSrc: "images/Alisan-San.jpg" },
+  { name: "Ceyhun Birinci", district: "Girne", party: "CTP", totalDays: 1479, imageSrc: "images/Ceyhun-Birinci.png" },
+  { name: "Devrim Barçın", district: "Lefkoşa", party: "CTP", totalDays: 1479, imageSrc: "images/Devrim-Barcin.png" },
+  { name: "Dursun Oğuz", district: "Mağusa", party: "UBP", totalDays: 1479, imageSrc: "images/Dursun-Oguz.jpg" },
+  { name: "Emrah Yeşilırmak", district: "İskele", party: "UBP", totalDays: 1479, imageSrc: "images/Emrah-Yesilirmak.jpg" },
+  { name: "Fide Kürşat", district: "İskele", party: "CTP", totalDays: 1479, imageSrc: "images/Fide-Kursat.png" },
+  { name: "Filiz Besim", district: "Lefkoşa", party: "CTP", totalDays: 1479, imageSrc: "images/Filiz-Besim.png" },
+  { name: "Fırtına Karanfil", district: "Lefke", party: "UBP", totalDays: 1479, imageSrc: "images/Firtina-Karanfil.png" },
+  { name: "Hasan Küçük", district: "Girne", party: "UBP", totalDays: 1479, imageSrc: "images/Hasan-Kucuk.jpg" },
+  { name: "Hasan Tosunoğlu", district: "Lefkoşa", party: "Bağımsız", totalDays: 1479, imageSrc: "images/Hasan-Tosunoglu.png" },
+  { name: "Hüseyin Çavuş", district: "Mağusa", party: "UBP", totalDays: 1479, imageSrc: "images/Huseyin-Cavus.png" },
+  { name: "Ongun Talat", district: "Girne", party: "CTP", totalDays: 1479, imageSrc: "images/Ongun-Talat.jpg" },
+  { name: "Sadık Gardiyanoğlu", district: "Lefkoşa", party: "UBP", totalDays: 1479, imageSrc: "images/Sadik-Gardiyanoglu.png" },
+  { name: "Serhat Akpınar", district: "Girne", party: "DP", totalDays: 1479, imageSrc: "images/Serhat-Akpinar.jpg" },
+  { name: "Şifa Çolakoğlu", district: "Mağusa", party: "CTP", totalDays: 1479, imageSrc: "images/Sifa-Colakoglu.png" },
+  { name: "Talip Atalay", district: "Lefkoşa", party: "YDP", totalDays: 1479, imageSrc: "images/talip-atalay.jpg" },
+  { name: "Ürün Solyalı", district: "Lefkoşa", party: "CTP", totalDays: 1479, imageSrc: "images/Urun-Solyali.png" },
+  { name: "Ziya Öztürkler", district: "Güzelyurt", party: "UBP", totalDays: 1479, imageSrc: "images/Ziya-Ozturkler.png" },
+  { name: "Ayşegül Baybars", district: "Mağusa", party: "Bağımsız", totalDays: 2956, imageSrc: "images/Aysegul-Baybars.png" },
+  { name: "Erhan Arıklı", district: "Mağusa", party: "YDP", totalDays: 2956, imageSrc: "images/Erhan-Arikli.jpg" },
+  { name: "Fikri Toros", district: "Girne", party: "CTP", totalDays: 2956, imageSrc: "images/Fikri-Toros.png" },
+  { name: "Jale Refik Rogers", district: "Girne", party: "Bağımsız", totalDays: 2956, imageSrc: "images/Jale-Refik-Rogers.jpg" },
+  { name: "Oğuzhan Hasipoğlu", district: "Mağusa", party: "UBP", totalDays: 2956, imageSrc: "images/Oguzhan_Hasipoglu.jpg" },
+  { name: "Olgun Amcaoğlu", district: "Lefkoşa", party: "UBP", totalDays: 2956, imageSrc: "images/Olgun_Amcaoglu.jpg" },
+  { name: "Resmiye Eroğlu Canaltay", district: "Mağusa", party: "UBP", totalDays: 2956, imageSrc: "images/Resmiye_Canaltay.jpg" },
+  { name: "Salahi Şahiner", district: "Lefke", party: "CTP", totalDays: 2956, imageSrc: "images/Salahi-Sahiner.jpg" },
+  { name: "Sıla Usar", district: "Lefkoşa", party: "CTP", totalDays: 2956, imageSrc: "images/Sila-Usar-Incirli.png" },
+  { name: "Yasemi Öztürk", district: "İskele", party: "UBP", totalDays: 2956, imageSrc: "images/Yasemi-Ozturk.jpg" },
+  { name: "Hakan Dinçyürek", district: "Mağusa", party: "UBP", totalDays: 3103, imageSrc: "images/Hakan-Dincyurek.jpg" },
+  { name: "Ali Pilli", district: "Güzelyurt", party: "UBP", totalDays: 4580, imageSrc: "images/ali-pilli.jpg" },
+  { name: "Armağan Candan", district: "Güzelyurt", party: "CTP", totalDays: 4580, imageSrc: "images/Armagan-Candan.png" },
+  { name: "Asım Akansoy", district: "Mağusa", party: "CTP", totalDays: 4580, imageSrc: "images/Asim-Akansoy.png" },
+  { name: "Biray Hamzaoğulları", district: "İskele", party: "CTP", totalDays: 4580, imageSrc: "images/Biray-hamzaogullari.jpg" },
+  { name: "Doğuş Derya", district: "Lefkoşa", party: "CTP", totalDays: 4580, imageSrc: "images/Dogus-Derya.jpg" },
+  { name: "Erkut Şahali", district: "Mağusa", party: "CTP", totalDays: 4580, imageSrc: "images/Erkut-Sahali.png" },
+  { name: "Faiz Sucuoğlu", district: "Lefkoşa", party: "UBP", totalDays: 4580, imageSrc: "images/Faiz-Sucuoglu.jpg" },
+  { name: "Fazilet Özdenefe", district: "Girne", party: "CTP", totalDays: 4580, imageSrc: "images/Fazilet-Ozdenefe.png" },
+  { name: "Fikri Ataoğlu", district: "Mağusa", party: "DP", totalDays: 4580, imageSrc: "images/Fikri-Ataoglu.jpg" },
+  { name: "İzlem Gürçağ", district: "Girne", party: "UBP", totalDays: 4580, imageSrc: "images/izlem-Gurcag.jpg" },
+  { name: "Özdemir Berova", district: "Girne", party: "UBP", totalDays: 4580, imageSrc: "images/Ozdemir-Berova.jpg" },
+  { name: "Tufan Erhürman", district: "Lefkoşa", party: "CTP", totalDays: 4580, imageSrc: "images/Tufan-Erhurman.png" },
+  { name: "Kutlu Evren", district: "Girne", party: "UBP", totalDays: 5371, imageSrc: "images/Kutlu-Evren.jpg" },
+  { name: "Sunat Atun", district: "Mağusa", party: "UBP", totalDays: 6141, imageSrc: "images/Sunat-Atun.jpg" },
+  { name: "Zorlu Töre", district: "Lefkoşa", party: "UBP", totalDays: 6141, imageSrc: "images/Zorlu-Tore.jpg" },
+  { name: "Teberrüken Uluçay", district: "Mağusa", party: "CTP", totalDays: 7660, imageSrc: "images/Teberruken-Ulucay.png" },
+  { name: "Nazım Çavuşoğlu", district: "İskele", party: "UBP", totalDays: 8094, imageSrc: "images/Nazim-Cavusoglu.jpg" },
+  { name: "Hasan Taçoy", district: "Lefkoşa", party: "UBP", totalDays: 9928, imageSrc: "images/Hasan-Tacoy.jpg" },
+  { name: "Ünal Üstel", district: "Girne", party: "UBP", totalDays: 11020, imageSrc: "images/Unal-Ustel.jpg" },
+];
+
+const PARTY_COLORS = {
+  UBP: { primary: '#f58220', bg: 'bg-orange-500', text: 'text-orange-500', gradient: 'from-orange-500 to-orange-600' },
+  CTP: { primary: '#00a651', bg: 'bg-green-600', text: 'text-green-600', gradient: 'from-green-600 to-green-700' },
+  YDP: { primary: '#ffcc00', bg: 'bg-yellow-400', text: 'text-yellow-600', gradient: 'from-yellow-400 to-yellow-500' },
+  DP: { primary: '#e30613', bg: 'bg-red-600', text: 'text-red-600', gradient: 'from-red-600 to-red-700' },
+  Bağımsız: { primary: '#64748b', bg: 'bg-slate-500', text: 'text-slate-500', gradient: 'from-slate-500 to-slate-600' }
+};
+
+// --- Components ---
+
+const AnimatedCounter: React.FC<{ target: number; duration?: number }> = ({ target, duration = 2000 }) => {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    let startTimestamp: number | null = null;
+    const step = (timestamp: number) => {
+      if (!startTimestamp) startTimestamp = timestamp;
+      const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+      setCount(Math.floor(progress * target));
+      if (progress < 1) window.requestAnimationFrame(step);
+    };
+    window.requestAnimationFrame(step);
+  }, [target, duration]);
+  return <span>{count.toLocaleString()}</span>;
+};
+
+const StatCard: React.FC<{ icon: any; label: string; value: string | number; colorClass: string }> = ({ icon: Icon, label, value, colorClass }) => (
+  <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex items-center space-x-4 transition-all hover:shadow-md">
+    <div className={`p-3.5 rounded-2xl ${colorClass} bg-opacity-10`}>
+      <Icon className={`w-6 h-6 ${colorClass.replace('bg-', 'text-')}`} />
+    </div>
+    <div>
+      <p className="text-slate-400 text-xs font-black uppercase tracking-widest mb-0.5">{label}</p>
+      <h3 className="text-xl font-black text-slate-800 tracking-tight">{value}</h3>
+    </div>
+  </div>
+);
+
+const MPCard: React.FC<{ mp: MP; maxDays: number }> = ({ mp, maxDays }) => {
+  const colors = PARTY_COLORS[mp.party];
+  const liveDays = useMemo(() => calculateLiveDays(mp.totalDays), [mp.totalDays]);
+  const tenurePercentage = (liveDays / maxDays) * 100;
+  
+  // Resim URL'sini belirleme: Base + imageSrc (images/...)
+  const imageUrl = `${GITHUB_REPO_URL}${mp.imageSrc}`;
+
+  return (
+    <div className="group relative bg-white rounded-[2.5rem] overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 border border-slate-100 hover:-translate-y-2">
+      <div className={`absolute top-0 right-0 w-32 h-32 -mr-16 -mt-16 rounded-full opacity-5 ${colors.bg}`} />
+      
+      <div className="p-8">
+        <div className="flex flex-col sm:flex-row items-center sm:items-start space-y-6 sm:space-y-0 sm:space-x-8">
+          <div className="relative flex-shrink-0">
+            {/* Glow effect based on party */}
+            <div className={`absolute -inset-3 rounded-full bg-gradient-to-br ${colors.gradient} opacity-20 blur-lg group-hover:opacity-100 transition-opacity duration-700`} />
+            
+            <div className="relative w-32 h-32 rounded-full overflow-hidden border-4 border-white shadow-2xl bg-slate-50 flex items-center justify-center">
+              <img 
+                src={imageUrl} 
+                alt={mp.name}
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                loading="lazy"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  if (!target.src.includes('ui-avatars')) {
+                    // Fallback to initial avatar if GitHub image fails
+                    target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(mp.name)}&background=${colors.primary.replace('#', '')}&color=fff&size=256&bold=true&font-size=0.35`;
+                  }
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="flex-1 min-w-0 text-center sm:text-left">
+            <h3 className="text-2xl font-black text-slate-900 truncate leading-none mb-2 tracking-tight">
+              {mp.name}
+            </h3>
+            
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 mb-6">
+              <span className={`px-3 py-1 rounded-xl text-[11px] font-black uppercase tracking-widest text-white shadow-sm transition-transform group-hover:scale-105 ${colors.bg}`}>
+                {mp.party}
+              </span>
+              <span className="flex items-center text-xs font-bold text-slate-400 bg-slate-50 px-3 py-1 rounded-full">
+                <MapPin className="w-3.5 h-3.5 mr-1.5 opacity-60" />
+                {mp.district}
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-black text-slate-400 tracking-widest uppercase flex items-center">
+                  <Clock className="w-3.5 h-3.5 mr-1.5" />
+                  Toplam Gün
+                </span>
+                <span className={`text-lg font-black ${colors.text} flex items-center tabular-nums`}>
+                  <AnimatedCounter target={liveDays} />
+                  <div className="ml-2 flex items-center px-2 py-0.5 bg-emerald-50 text-emerald-600 rounded-lg border border-emerald-100">
+                     <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping mr-1.5" />
+                     <span className="text-[10px] font-black tracking-tighter">LIVE</span>
+                  </div>
+                </span>
+              </div>
+              <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-50 relative">
+                <div 
+                  className={`h-full rounded-full transition-all duration-1000 ease-out bg-gradient-to-r ${colors.gradient} relative z-10 shadow-sm`}
+                  style={{ width: `${tenurePercentage}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div className="px-8 py-4 bg-slate-50/50 border-t border-slate-100 flex justify-between items-center">
+        <span className="text-[10px] text-slate-400 font-black uppercase tracking-widest">
+           Resim Kaynağı: <span className="text-slate-500">github/RYucel</span>
+        </span>
+        <button className="p-1.5 rounded-full hover:bg-white hover:shadow-sm transition-all text-slate-300 hover:text-slate-500">
+           <Info className="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  );
+};
+
+// --- Main App ---
+
+const Dashboard: React.FC = () => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [partyFilter, setPartyFilter] = useState('All');
+  const [sortBy, setSortBy] = useState<'days' | 'name'>('days');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+
+  const liveMPData = useMemo(() => {
+    return MP_DATA.map(mp => ({
+      ...mp,
+      totalDays: calculateLiveDays(mp.totalDays)
+    }));
+  }, []);
+
+  const stats = useMemo(() => {
+    const total = liveMPData.length;
+    const avg = Math.round(liveMPData.reduce((acc, curr) => acc + curr.totalDays, 0) / total);
+    const max = Math.max(...liveMPData.map(m => m.totalDays));
+    return { total, avg, max };
+  }, [liveMPData]);
+
+  const filteredAndSortedMPs = useMemo(() => {
+    return liveMPData
+      .filter(mp => {
+        const matchesSearch = mp.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                             mp.district.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesParty = partyFilter === 'All' || mp.party === partyFilter;
+        return matchesSearch && matchesParty;
+      })
+      .sort((a, b) => {
+        if (sortBy === 'days') {
+          return sortOrder === 'desc' ? b.totalDays - a.totalDays : a.totalDays - b.totalDays;
+        } else {
+          return sortOrder === 'desc' ? b.name.localeCompare(a.name) : a.name.localeCompare(b.name);
+        }
+      });
+  }, [searchTerm, partyFilter, sortBy, sortOrder, liveMPData]);
+
+  const toggleSort = (type: 'days' | 'name') => {
+    if (sortBy === type) {
+      setSortOrder(prev => prev === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortBy(type);
+      setSortOrder('desc');
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#FBFDFF] pb-32 text-slate-900 selection:bg-slate-900 selection:text-white">
+      <header className="bg-white/90 backdrop-blur-2xl border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-24">
+            <div className="flex items-center space-x-5">
+              <div className="bg-slate-900 p-3 rounded-2xl shadow-2xl transform -rotate-3 hover:rotate-0 transition-transform cursor-pointer">
+                <Users className="text-white w-7 h-7" />
+              </div>
+              <div>
+                <h1 className="text-3xl font-black tracking-tighter text-slate-900 leading-none italic">VEKİL<span className="text-slate-300">INDEX</span></h1>
+                <div className="flex items-center mt-2">
+                   <div className="w-2 h-2 bg-emerald-500 rounded-full mr-2 animate-pulse" />
+                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.25em]">Live Performance Monitor</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="hidden lg:flex flex-1 max-w-xl mx-16">
+              <div className="relative w-full group">
+                <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 group-focus-within:text-slate-900 transition-colors" />
+                <input 
+                  type="text" 
+                  placeholder="İsim veya bölgeye göre keşfet..."
+                  className="w-full bg-slate-50 border-2 border-slate-100 rounded-[1.5rem] py-3.5 pl-14 pr-6 focus:bg-white focus:border-slate-900 focus:ring-0 transition-all text-sm font-bold placeholder:text-slate-300"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center space-x-8 border-l pl-10 border-slate-100">
+              <div className="hidden sm:block text-right">
+                <p className="text-[10px] font-black text-slate-300 uppercase leading-none tracking-widest mb-1.5">Güncelleme Tarihi</p>
+                <div className="flex items-center justify-end space-x-2.5">
+                  <Activity className="w-4 h-4 text-emerald-500" />
+                  <p className="text-base font-black text-slate-900 tracking-tight">
+                     {new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', year: 'numeric' })}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+        {/* Top Statistics Section */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+          <StatCard icon={Users} label="Meclis Üyesi" value={stats.total} colorClass="bg-slate-900" />
+          <StatCard icon={TrendingUp} label="Ortalama Kıdem" value={`${stats.avg} GÜN`} colorClass="bg-emerald-500" />
+          <StatCard icon={Award} label="En Kıdemli Vekil" value="ÜNAL ÜSTEL" colorClass="bg-orange-500" />
+        </div>
+
+        {/* Filters & Sorting */}
+        <div className="bg-white p-7 rounded-[3rem] shadow-sm border border-slate-100 mb-12 flex flex-col xl:flex-row xl:items-center justify-between gap-8">
+          <div className="flex flex-wrap items-center gap-5">
+            <div className="flex items-center space-x-4 bg-slate-50 px-6 py-3 rounded-2xl border border-slate-200">
+              <Filter className="w-4.5 h-4.5 text-slate-400" />
+              <select 
+                className="bg-transparent border-none text-sm font-black focus:ring-0 cursor-pointer outline-none text-slate-700 pr-8"
+                value={partyFilter}
+                onChange={(e) => setPartyFilter(e.target.value)}
+              >
+                <option value="All">Tüm Siyasi Partiler</option>
+                <option value="UBP">UBP - Ulusal Birlik Partisi</option>
+                <option value="CTP">CTP - Cumhuriyetçi Türk Partisi</option>
+                <option value="DP">DP - Demokrat Parti</option>
+                <option value="YDP">YDP - Yeniden Doğuş Partisi</option>
+                <option value="Bağımsız">Bağımsız Milletvekilleri</option>
+              </select>
+            </div>
+
+            <div className="flex p-1.5 bg-slate-50 rounded-[1.25rem] gap-1.5 border border-slate-100">
+              <button 
+                onClick={() => toggleSort('days')} 
+                className={`flex items-center space-x-3 px-8 py-2.5 rounded-xl text-xs font-black transition-all ${sortBy === 'days' ? 'bg-white shadow-lg text-slate-900' : 'text-slate-400 hover:text-slate-600'}`}
+              >
+                <ArrowUpDown className="w-4 h-4" />
+                <span>SÜREYE GÖRE</span>
+              </button>
+              <button 
+                onClick={() => toggleSort('name')} 
+                className={`flex items-center space-x-3 px-8 py-2.5 rounded-xl text-xs font-black transition-all ${sortBy === 'name' ? 'bg-white shadow-lg text-slate-900' : 'text-slate-400 hover:text-slate-600'}`}
+              >
+                <ArrowUpDown className="w-4 h-4" />
+                <span>İSME GÖRE</span>
+              </button>
+            </div>
+          </div>
+          <div className="text-[11px] font-black text-slate-400 tracking-[0.3em] bg-slate-900 text-white px-6 py-2.5 rounded-full shadow-lg flex items-center">
+            MEVCUT: <span className="text-emerald-400 ml-2">{filteredAndSortedMPs.length}</span> / {MP_DATA.length}
+          </div>
+        </div>
+
+        {/* MP Grid */}
+        {filteredAndSortedMPs.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+            {filteredAndSortedMPs.map((mp) => (
+              <MPCard key={mp.name} mp={mp} maxDays={stats.max} />
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center py-56 text-center">
+            <div className="bg-slate-50 p-12 rounded-full mb-10 border border-slate-100">
+              <Search className="w-20 h-20 text-slate-200" />
+            </div>
+            <h3 className="text-4xl font-black text-slate-900 mb-4 tracking-tighter">Sonuç Bulunamadı</h3>
+            <p className="text-slate-400 font-bold text-lg max-w-md mx-auto">Girdiğiniz kriterlere uygun bir vekil veritabanımızda bulunmuyor.</p>
+          </div>
+        )}
+      </main>
+
+      <footer className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-32 pt-12 border-t border-slate-200">
+        <div className="flex flex-col md:flex-row justify-between items-center gap-8 text-[11px] font-black text-slate-400 tracking-widest uppercase">
+          <div className="flex items-center space-x-3">
+             <div className="w-3 h-3 bg-slate-900 rounded-sm" />
+             <p>© {new Date().getFullYear()} VEKİL INDEX PROJESİ • 11.02.2026 REVİZYONU</p>
+          </div>
+          <div className="flex space-x-10">
+            <a href="https://github.com/RYucel/kktc_vekiller" target="_blank" className="hover:text-slate-900 transition-colors flex items-center">
+               <Activity className="w-3.5 h-3.5 mr-2" /> GITHUB REPO
+            </a>
+            <a href="#" className="hover:text-slate-900 transition-colors">VERİ KAYNAĞI</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+// Robust root initialization
+const container = document.getElementById('root');
+if (container) {
+  const globalRootKey = '__VEKIL_TRACK_ROOT__';
+  let root = (window as any)[globalRootKey];
+  if (!root) {
+    root = createRoot(container);
+    (window as any)[globalRootKey] = root;
+  }
+  root.render(<Dashboard />);
+}
