@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 
 // --- Configuration & Constants ---
-const BASE_DATE_STR = '2026-02-11'; 
+const BASE_DATE_STR = '2026-12-06'; 
 const GITHUB_REPO_URL = 'https://raw.githubusercontent.com/RYucel/kktc_vekiller/main/';
 
 // --- Utils ---
@@ -33,66 +33,71 @@ const calculateLiveDays = (baseDays: number): number => {
 interface MP {
   name: string;
   totalDays: number;
-  party: 'UBP' | 'CTP' | 'YDP' | 'DP' | 'Bağımsız';
+  party: 'UBP' | 'CTP' | 'TDP' | 'YDP' | 'DP' | 'Bağımsız';
   district: string;
   imageSrc: string;
 }
 
 const MP_DATA: MP[] = [
-  { name: "Sami Özuslu", district: "Lefkoşa", party: "CTP", totalDays: 982, imageSrc: "images/Sami-Ozuslu.jpg" },
-  { name: "Ahmet Savaşan", district: "Lefkoşa", party: "UBP", totalDays: 1479, imageSrc: "images/Ahmet-savasan.png" },
-  { name: "Alişan Şan", district: "Lefkoşa", party: "UBP", totalDays: 1479, imageSrc: "images/Alisan-San.jpg" },
-  { name: "Ceyhun Birinci", district: "Girne", party: "CTP", totalDays: 1479, imageSrc: "images/Ceyhun-Birinci.png" },
-  { name: "Devrim Barçın", district: "Lefkoşa", party: "CTP", totalDays: 1479, imageSrc: "images/Devrim-Barcin.png" },
-  { name: "Dursun Oğuz", district: "Mağusa", party: "UBP", totalDays: 1479, imageSrc: "images/Dursun-Oguz.jpg" },
-  { name: "Emrah Yeşilırmak", district: "İskele", party: "UBP", totalDays: 1479, imageSrc: "images/Emrah-Yesilirmak.jpg" },
-  { name: "Fide Kürşat", district: "İskele", party: "CTP", totalDays: 1479, imageSrc: "images/Fide-Kursat.png" },
-  { name: "Filiz Besim", district: "Lefkoşa", party: "CTP", totalDays: 1479, imageSrc: "images/Filiz-Besim.png" },
-  { name: "Fırtına Karanfil", district: "Lefke", party: "UBP", totalDays: 1479, imageSrc: "images/Firtina-Karanfil.png" },
-  { name: "Hasan Küçük", district: "Girne", party: "UBP", totalDays: 1479, imageSrc: "images/Hasan-Kucuk.jpg" },
-  { name: "Hasan Tosunoğlu", district: "Lefkoşa", party: "Bağımsız", totalDays: 1479, imageSrc: "images/Hasan-Tosunoglu.png" },
-  { name: "Hüseyin Çavuş", district: "Mağusa", party: "UBP", totalDays: 1479, imageSrc: "images/Huseyin-Cavus.png" },
-  { name: "Ongun Talat", district: "Girne", party: "CTP", totalDays: 1479, imageSrc: "images/Ongun-Talat.jpg" },
-  { name: "Sadık Gardiyanoğlu", district: "Lefkoşa", party: "UBP", totalDays: 1479, imageSrc: "images/Sadik-Gardiyanoglu.png" },
-  { name: "Serhat Akpınar", district: "Girne", party: "DP", totalDays: 1479, imageSrc: "images/Serhat-Akpinar.jpg" },
-  { name: "Şifa Çolakoğlu", district: "Mağusa", party: "CTP", totalDays: 1479, imageSrc: "images/Sifa-Colakoglu.png" },
-  { name: "Talip Atalay", district: "Lefkoşa", party: "YDP", totalDays: 1479, imageSrc: "images/talip-atalay.jpg" },
-  { name: "Ürün Solyalı", district: "Lefkoşa", party: "CTP", totalDays: 1479, imageSrc: "images/Urun-Solyali.png" },
-  { name: "Ziya Öztürkler", district: "Güzelyurt", party: "UBP", totalDays: 1479, imageSrc: "images/Ziya-Ozturkler.png" },
-  { name: "Ayşegül Baybars", district: "Mağusa", party: "Bağımsız", totalDays: 2956, imageSrc: "images/Aysegul-Baybars.png" },
-  { name: "Erhan Arıklı", district: "Mağusa", party: "YDP", totalDays: 2956, imageSrc: "images/Erhan-Arikli.jpg" },
-  { name: "Fikri Toros", district: "Girne", party: "CTP", totalDays: 2956, imageSrc: "images/Fikri-Toros.png" },
-  { name: "Jale Refik Rogers", district: "Girne", party: "Bağımsız", totalDays: 2956, imageSrc: "images/Jale-Refik-Rogers.jpg" },
-  { name: "Oğuzhan Hasipoğlu", district: "Mağusa", party: "UBP", totalDays: 2956, imageSrc: "images/Oguzhan_Hasipoglu.jpg" },
-  { name: "Olgun Amcaoğlu", district: "Lefkoşa", party: "UBP", totalDays: 2956, imageSrc: "images/Olgun_Amcaoglu.jpg" },
-  { name: "Resmiye Eroğlu Canaltay", district: "Mağusa", party: "UBP", totalDays: 2956, imageSrc: "images/Resmiye_Canaltay.jpg" },
-  { name: "Salahi Şahiner", district: "Lefke", party: "CTP", totalDays: 2956, imageSrc: "images/Salahi-Sahiner.jpg" },
-  { name: "Sıla Usar", district: "Lefkoşa", party: "CTP", totalDays: 2956, imageSrc: "images/Sila-Usar-Incirli.png" },
-  { name: "Yasemi Öztürk", district: "İskele", party: "UBP", totalDays: 2956, imageSrc: "images/Yasemi-Ozturk.jpg" },
-  { name: "Hakan Dinçyürek", district: "Mağusa", party: "UBP", totalDays: 3103, imageSrc: "images/Hakan-Dincyurek.jpg" },
-  { name: "Ali Pilli", district: "Güzelyurt", party: "UBP", totalDays: 4580, imageSrc: "images/ali-pilli.jpg" },
-  { name: "Armağan Candan", district: "Güzelyurt", party: "CTP", totalDays: 4580, imageSrc: "images/Armagan-Candan.png" },
-  { name: "Asım Akansoy", district: "Mağusa", party: "CTP", totalDays: 4580, imageSrc: "images/Asim-Akansoy.png" },
-  { name: "Biray Hamzaoğulları", district: "İskele", party: "CTP", totalDays: 4580, imageSrc: "images/Biray-hamzaogullari.jpg" },
-  { name: "Doğuş Derya", district: "Lefkoşa", party: "CTP", totalDays: 4580, imageSrc: "images/Dogus-Derya.jpg" },
-  { name: "Erkut Şahali", district: "Mağusa", party: "CTP", totalDays: 4580, imageSrc: "images/Erkut-Sahali.png" },
-  { name: "Faiz Sucuoğlu", district: "Lefkoşa", party: "UBP", totalDays: 4580, imageSrc: "images/Faiz-Sucuoglu.jpg" },
-  { name: "Fazilet Özdenefe", district: "Girne", party: "CTP", totalDays: 4580, imageSrc: "images/Fazilet-Ozdenefe.png" },
-  { name: "Fikri Ataoğlu", district: "Mağusa", party: "DP", totalDays: 4580, imageSrc: "images/Fikri-Ataoglu.jpg" },
-  { name: "İzlem Gürçağ", district: "Girne", party: "UBP", totalDays: 4580, imageSrc: "images/izlem-Gurcag.jpg" },
-  { name: "Özdemir Berova", district: "Girne", party: "UBP", totalDays: 4580, imageSrc: "images/Ozdemir-Berova.jpg" },
-  { name: "Kutlu Evren", district: "Girne", party: "UBP", totalDays: 5371, imageSrc: "images/Kutlu-Evren.jpg" },
-  { name: "Sunat Atun", district: "Mağusa", party: "UBP", totalDays: 6141, imageSrc: "images/Sunat-Atun.jpg" },
-  { name: "Zorlu Töre", district: "Lefkoşa", party: "UBP", totalDays: 6141, imageSrc: "images/Zorlu-Tore.jpg" },
-  { name: "Teberrüken Uluçay", district: "Mağusa", party: "CTP", totalDays: 7660, imageSrc: "images/Teberruken-Ulucay.png" },
-  { name: "Nazım Çavuşoğlu", district: "İskele", party: "UBP", totalDays: 8094, imageSrc: "images/Nazim-Cavusoglu.jpg" },
-  { name: "Hasan Taçoy", district: "Lefkoşa", party: "UBP", totalDays: 9928, imageSrc: "images/Hasan-Tacoy.jpg" },
-  { name: "ÜNAL ÜSTEL", district: "Girne", party: "UBP", totalDays: 11020, imageSrc: "images/Unal-Ustel.jpg" },
+  // 6 Aralık 2026'da ilk kez seçilen milletvekilleri
+  { name: "Aslı Murat", district: "Güzelyurt", party: "CTP", totalDays: 0, imageSrc: "./images/Asli-Murat.png" },
+  { name: "Ayşe Öztabay", district: "Girne", party: "TDP", totalDays: 0, imageSrc: "./images/Ayse-Oztabay.jpg" },
+  { name: "Eda Yenen", district: "Lefkoşa", party: "YDP", totalDays: 0, imageSrc: "./images/Eda-Yenen.jpg" },
+  { name: "Emine Dizdarlı", district: "Lefkoşa", party: "CTP", totalDays: 0, imageSrc: "./images/Emine-Dizdarli.jpg" },
+  { name: "Hamit Caner", district: "İskele", party: "CTP", totalDays: 0, imageSrc: "./images/Hamit-Caner.png" },
+  { name: "Mehmet Kale Kişi", district: "Girne", party: "CTP", totalDays: 0, imageSrc: "./images/Mehmet-Kale-Kisi.png" },
+  { name: "Mehmet Tunçtürk", district: "Girne", party: "YDP", totalDays: 0, imageSrc: "./images/Mehmet-Tuncturk.jpg" },
+  { name: "Mine Karaca", district: "Mağusa", party: "CTP", totalDays: 0, imageSrc: "./images/Mine-Karaca.png" },
+  { name: "Tacan Reynar", district: "Mağusa", party: "TDP", totalDays: 0, imageSrc: "./images/Tacan-Reynar.jpg" },
+  { name: "Tunç Adanır", district: "Girne", party: "CTP", totalDays: 0, imageSrc: "./images/Tunc-Adanir.jpg" },
+
+  // Devam eden ve geçmiş dönemlerden dönen milletvekilleri (06.12.2026 itibarıyla)
+  { name: "Sami Özuslu", district: "Lefkoşa", party: "CTP", totalDays: 1280, imageSrc: "images/Sami-Ozuslu.jpg" },
+  { name: "Aytaç Çaluda", district: "Lefke", party: "UBP", totalDays: 1477, imageSrc: "./images/Aytac-Caluda.jpg" },
+  { name: "Ahmet Savaşan", district: "Lefkoşa", party: "UBP", totalDays: 1777, imageSrc: "images/Ahmet-savasan.png" },
+  { name: "Alişan Şan", district: "Lefkoşa", party: "UBP", totalDays: 1777, imageSrc: "images/Alisan-San.jpg" },
+  { name: "Devrim Barçın", district: "Lefkoşa", party: "CTP", totalDays: 1777, imageSrc: "images/Devrim-Barcin.png" },
+  { name: "Dursun Oğuz", district: "Mağusa", party: "UBP", totalDays: 1777, imageSrc: "images/Dursun-Oguz.jpg" },
+  { name: "Fide Kürşat", district: "İskele", party: "CTP", totalDays: 1777, imageSrc: "images/Fide-Kursat.png" },
+  { name: "Filiz Besim", district: "Lefkoşa", party: "CTP", totalDays: 1777, imageSrc: "images/Filiz-Besim.png" },
+  { name: "Hasan Küçük", district: "Girne", party: "UBP", totalDays: 1777, imageSrc: "images/Hasan-Kucuk.jpg" },
+  { name: "Hasan Tosunoğlu", district: "Lefkoşa", party: "DP", totalDays: 1777, imageSrc: "images/Hasan-Tosunoglu.png" },
+  { name: "Hüseyin Çavuş", district: "Mağusa", party: "UBP", totalDays: 1777, imageSrc: "images/Huseyin-Cavus.png" },
+  { name: "Ongun Talat", district: "Girne", party: "CTP", totalDays: 1777, imageSrc: "images/Ongun-Talat.jpg" },
+  { name: "Sadık Gardiyanoğlu", district: "Lefkoşa", party: "UBP", totalDays: 1777, imageSrc: "images/Sadik-Gardiyanoglu.png" },
+  { name: "Şifa Çolakoğlu", district: "Mağusa", party: "CTP", totalDays: 1777, imageSrc: "images/Sifa-Colakoglu.png" },
+  { name: "Talip Atalay", district: "Mağusa", party: "YDP", totalDays: 1777, imageSrc: "images/talip-atalay.jpg" },
+  { name: "Ürün Solyalı", district: "Lefkoşa", party: "CTP", totalDays: 1777, imageSrc: "images/Urun-Solyali.png" },
+  { name: "Zeki Çeler", district: "Lefkoşa", party: "TDP", totalDays: 3101, imageSrc: "./images/Zeki-Celer.jpg" },
+  { name: "Ayşegül Baybars", district: "Mağusa", party: "CTP", totalDays: 3254, imageSrc: "images/Aysegul-Baybars.png" },
+  { name: "Fikri Toros", district: "Girne", party: "CTP", totalDays: 3254, imageSrc: "images/Fikri-Toros.png" },
+  { name: "Jale Refik Rogers", district: "Girne", party: "CTP", totalDays: 3254, imageSrc: "images/Jale-Refik-Rogers.jpg" },
+  { name: "Oğuzhan Hasipoğlu", district: "Mağusa", party: "UBP", totalDays: 3254, imageSrc: "images/Oguzhan_Hasipoglu.jpg" },
+  { name: "Olgun Amcaoğlu", district: "Lefkoşa", party: "UBP", totalDays: 3254, imageSrc: "images/Olgun_Amcaoglu.jpg" },
+  { name: "Salahi Şahiner", district: "Lefke", party: "CTP", totalDays: 3254, imageSrc: "images/Salahi-Sahiner.jpg" },
+  { name: "Sıla Usar İncirli", district: "Lefkoşa", party: "CTP", totalDays: 3254, imageSrc: "images/Sila-Usar-Incirli.png" },
+  { name: "Yasemi Öztürk", district: "İskele", party: "UBP", totalDays: 3254, imageSrc: "images/Yasemi-Ozturk.jpg" },
+  { name: "Ali Pilli", district: "Güzelyurt", party: "UBP", totalDays: 4878, imageSrc: "images/ali-pilli.jpg" },
+  { name: "Armağan Candan", district: "Güzelyurt", party: "CTP", totalDays: 4878, imageSrc: "images/Armagan-Candan.png" },
+  { name: "Asım Akansoy", district: "Mağusa", party: "CTP", totalDays: 4878, imageSrc: "images/Asim-Akansoy.png" },
+  { name: "Biray Hamzaoğulları", district: "İskele", party: "CTP", totalDays: 4878, imageSrc: "images/Biray-hamzaogullari.jpg" },
+  { name: "Doğuş Derya", district: "Lefkoşa", party: "CTP", totalDays: 4878, imageSrc: "images/Dogus-Derya.jpg" },
+  { name: "Erkut Şahali", district: "Mağusa", party: "CTP", totalDays: 4878, imageSrc: "images/Erkut-Sahali.png" },
+  { name: "Faiz Sucuoğlu", district: "Lefkoşa", party: "UBP", totalDays: 4878, imageSrc: "images/Faiz-Sucuoglu.jpg" },
+  { name: "Fazilet Özdenefe", district: "Girne", party: "CTP", totalDays: 4878, imageSrc: "images/Fazilet-Ozdenefe.png" },
+  { name: "Özdemir Berova", district: "Girne", party: "UBP", totalDays: 4878, imageSrc: "images/Ozdemir-Berova.jpg" },
+  { name: "Kutlu Evren", district: "Girne", party: "UBP", totalDays: 5669, imageSrc: "images/Kutlu-Evren.jpg" },
+  { name: "Sunat Atun", district: "Mağusa", party: "UBP", totalDays: 6439, imageSrc: "images/Sunat-Atun.jpg" },
+  { name: "Teberrüken Uluçay", district: "Mağusa", party: "CTP", totalDays: 7958, imageSrc: "images/Teberruken-Ulucay.png" },
+  { name: "Nazım Çavuşoğlu", district: "İskele", party: "UBP", totalDays: 8392, imageSrc: "images/Nazim-Cavusoglu.jpg" },
+  { name: "Hasan Taçoy", district: "Lefkoşa", party: "UBP", totalDays: 10226, imageSrc: "images/Hasan-Tacoy.jpg" },
+  { name: "Ünal Üstel", district: "Girne", party: "UBP", totalDays: 11318, imageSrc: "images/Unal-Ustel.jpg" },
 ];
 
 const PARTY_COLORS = {
   UBP: { primary: '#f58220', bg: 'bg-orange-500', text: 'text-orange-500', gradient: 'from-orange-500 to-orange-600' },
   CTP: { primary: '#00a651', bg: 'bg-green-600', text: 'text-green-600', gradient: 'from-green-600 to-green-700' },
+  TDP: { primary: '#2563eb', bg: 'bg-blue-600', text: 'text-blue-600', gradient: 'from-blue-600 to-blue-700' },
   YDP: { primary: '#ffcc00', bg: 'bg-yellow-400', text: 'text-yellow-600', gradient: 'from-yellow-400 to-yellow-500' },
   DP: { primary: '#e30613', bg: 'bg-red-600', text: 'text-red-600', gradient: 'from-red-600 to-red-700' },
   Bağımsız: { primary: '#64748b', bg: 'bg-slate-500', text: 'text-slate-500', gradient: 'from-slate-500 to-slate-600' }
@@ -129,9 +134,12 @@ const StatCard: React.FC<{ icon: any; label: string; value: string | number; col
 
 const MPCard: React.FC<{ mp: MP; maxDays: number }> = ({ mp, maxDays }) => {
   const colors = PARTY_COLORS[mp.party];
-  const liveDays = useMemo(() => calculateLiveDays(mp.totalDays), [mp.totalDays]);
-  const tenurePercentage = (liveDays / maxDays) * 100;
-  const imageUrl = `${GITHUB_REPO_URL}${mp.imageSrc}`;
+  const liveDays = mp.totalDays;
+  const tenurePercentage = maxDays > 0 ? (liveDays / maxDays) * 100 : 0;
+  const imageUrl =
+    mp.imageSrc.startsWith('http') || mp.imageSrc.startsWith('./') || mp.imageSrc.startsWith('/')
+      ? mp.imageSrc
+      : `${GITHUB_REPO_URL}${mp.imageSrc}`;
 
   return (
     <div className="group relative bg-white rounded-[2.5rem] overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 border border-slate-100 hover:-translate-y-2">
@@ -369,11 +377,11 @@ const Dashboard: React.FC = () => {
                 onChange={(e) => setPartyFilter(e.target.value)}
               >
                 <option value="All">Tüm Siyasi Partiler</option>
-                <option value="UBP">UBP - Ulusal Birlik Partisi</option>
                 <option value="CTP">CTP - Cumhuriyetçi Türk Partisi</option>
-                <option value="DP">DP - Demokrat Parti</option>
+                <option value="UBP">UBP - Ulusal Birlik Partisi</option>
+                <option value="TDP">TDP - Toplumcu Demokrasi Partisi</option>
                 <option value="YDP">YDP - Yeniden Doğuş Partisi</option>
-                <option value="Bağımsız">Bağımsız Milletvekilleri</option>
+                <option value="DP">DP - Demokrat Parti</option>
               </select>
             </div>
 
@@ -443,13 +451,13 @@ const Dashboard: React.FC = () => {
         <div className="flex flex-col md:flex-row justify-between items-center gap-8 text-[11px] font-black text-slate-400 tracking-widest uppercase">
           <div className="flex items-center space-x-3">
              <div className="w-3 h-3 bg-slate-900 rounded-sm" />
-             <p>© {new Date().getFullYear()} VEKİL INDEX PROJESİ • 11.02.2026 REVİZYONU</p>
+             <p>© {new Date().getFullYear()} VEKİL INDEX PROJESİ • 06.12.2026 SEÇİM REVİZYONU</p>
           </div>
           <div className="flex space-x-10">
-            <a href="https://github.com/RYucel/kktc_vekiller" target="_blank" className="hover:text-slate-900 transition-colors flex items-center">
+            <a href="https://github.com/RYucel/kktc_vekiller" target="_blank" rel="noreferrer" className="hover:text-slate-900 transition-colors flex items-center">
                <Activity className="w-3.5 h-3.5 mr-2" /> GITHUB REPO
             </a>
-            <a href="#" className="hover:text-slate-900 transition-colors">VERİ KAYNAĞI</a>
+            <a href="https://bugunkibris.com/yeni-meclisin-50-milletvekili-belli-oldu/" target="_blank" rel="noreferrer" className="hover:text-slate-900 transition-colors">VERİ KAYNAĞI</a>
           </div>
         </div>
       </footer>
